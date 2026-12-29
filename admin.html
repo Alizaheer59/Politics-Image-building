@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Office Dashboard — Your Work. Visible. Accountable.</title>
+<meta name="theme-color" content="#16294d" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body data-lang="en">
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card tilt" data-tilt-max="2">
+    <div class="brand-lockup">
+      <span class="brand-mark">Y</span>
+      <div><b>Office Dashboard</b><span>Your work. Visible. Accountable.</span></div>
+    </div>
+    <h1>Sign in</h1>
+    <p class="muted">Authorised office staff only. Demo accounts (change passwords before real use):<br/>
+      <b>admin@office.local / Admin@123</b> (Super Admin) · <b>approver@office.local / Approve@123</b> · <b>manager@office.local / Manager@123</b> · <b>editor@office.local / Editor@123</b> · <b>officer@office.local / Officer@123</b></p>
+    <label>Email<input id="loginEmail" type="email" autocomplete="username" /></label>
+    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" /></label>
+    <p class="form-error" id="loginError"></p>
+    <button type="button" id="loginBtn" class="btn btn-primary full">Sign in</button>
+    <a class="muted small" href="index.html">← Back to public website</a>
+  </div>
+</div>
+
+<div id="adminApp" hidden>
+  <header class="admin-header">
+    <div class="brand-lockup light">
+      <span class="brand-mark gold">Y</span>
+      <div><b>Office Dashboard</b><span id="adminUserLine">—</span></div>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-ghost small" href="index.html">Public site ↗</a>
+      <button type="button" id="logoutBtn" class="btn btn-gold small">Log out</button>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-side">
+      <button type="button" class="side-btn active" data-atab="dashboard">📊 Dashboard</button>
+      <button type="button" class="side-btn" data-atab="activities">📸 Activities &amp; approvals</button>
+      <button type="button" class="side-btn" data-atab="grievances">✉️ Grievances</button>
+      <button type="button" class="side-btn" data-atab="reviews">⭐ Reviews moderation</button>
+      <button type="button" class="side-btn" data-atab="manifesto">📋 Manifesto</button>
+      <button type="button" class="side-btn" data-atab="events">📅 Events</button>
+      <button type="button" class="side-btn" data-atab="volunteers">🤝 Volunteers</button>
+      <button type="button" class="side-btn" data-atab="kb">🤖 Assistant knowledge</button>
+      <button type="button" class="side-btn" data-atab="social">📣 Social publishing</button>
+      <button type="button" class="side-btn" data-atab="reports">📄 Monthly report</button>
+      <button type="button" class="side-btn" data-atab="settings">⚙️ Website settings</button>
+      <button type="button" class="side-btn" data-atab="users">👥 Users &amp; roles</button>
+      <button type="button" class="side-btn" data-atab="audit">🧾 Audit log</button>
+    </aside>
+
+    <main class="admin-main">
+      <!-- DASHBOARD -->
+      <section class="atab active" id="atab-dashboard">
+        <h1 class="page-title">Dashboard</h1>
+        <div id="statGrid" class="stat-grid"></div>
+        <div class="grid2">
+          <div class="card">
+            <h3>Needs attention</h3>
+            <div id="attentionList"></div>
+          </div>
+          <div class="card">
+            <h3>Grievances by area</h3>
+            <div id="wardBars"></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h3>Recent activities</h3>
+            <div id="recentActivities"></div>
+          </div>
+          <div class="card">
+            <h3>Upcoming events</h3>
+            <div id="upcomingEvents"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVITIES -->
+      <section class="atab" id="atab-activities">
+        <div class="section-head"><h1 class="page-title" style="margin:0">Activities &amp; approvals</h1>
+          <button type="button" id="newActivityBtn" class="btn btn-primary">＋ New activity</button></div>
+        <p class="muted">Workflow: Draft → Submit for approval → Approve → Publish. Published posts appear on the public site.</p>
+        <div id="activitiesAdmin"></div>
+      </section>
+
+      <!-- GRIEVANCES -->
+      <section class="atab" id="atab-grievances">
+        <h1 class="page-title">Grievances</h1>
+        <label style="max-width:260px">Status filter
+          <select id="grievanceStatusFilter">
+            <option value="">All statuses</option><option>Submitted</option><option>Received</option><option>Assigned</option>
+            <option>In Progress</option><option>Resolved</option><option>Closed</option>
+          </select>
+        </label>
+        <div id="grievancesAdmin"></div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="atab" id="atab-reviews">
+        <h1 class="page-title">Review moderation</h1>
+        <p class="muted">Only approved reviews appear publicly. Rejected reviews stay hidden with an audit trail.</p>
+        <div id="reviewsAdmin"></div>
+      </section>
+
+      <!-- MANIFESTO -->
+      <section class="atab" id="atab-manifesto">
+        <div class="section-head"><h1 class="page-title" style="margin:0">Manifesto commitments</h1>
+          <button type="button" id="newManifestoBtn" class="btn btn-primary">＋ Add promise</button></div>
+        <div id="manifestoAdmin"></div>
+      </section>
+
+      <!-- EVENTS -->
+      <section class="atab" id="atab-events">
+        <div class="section-head"><h1 class="page-title" style="margin:0">Events</h1>
+          <button type="button" id="newEventBtn" class="btn btn-primary">＋ Add event</button></div>
+        <div id="eventsAdmin"></div>
+      </section>
+
+      <!-- VOLUNTEERS -->
+      <section class="atab" id="atab-volunteers">
+        <h1 class="page-title">Volunteers</h1>
+        <p class="muted">Registrations with consent. Contact them only for agreed volunteer work.</p>
+        <div id="volunteersAdmin"></div>
+      </section>
+
+      <!-- KB -->
+      <section class="atab" id="atab-kb">
+        <div class="section-head"><h1 class="page-title" style="margin:0">Assistant knowledge base</h1>
+          <button type="button" id="newKbBtn" class="btn btn-primary">＋ Add answer</button></div>
+        <p class="muted">The assistant answers <b>only</b> from this approved list and says so when unsure. Add/edit entries in English + Telugu with trigger keywords.</p>
+        <div id="kbAdmin"></div>
+      </section>
+
+      <!-- SOCIAL -->
+      <section class="atab" id="atab-social">
+        <h1 class="page-title">Social publishing</h1>
+        <div class="card">
+          <h3>Queue a post (official channels)</h3>
+          <p class="muted">Facebook Page, Instagram Business/Creator and X post through official APIs once the office connects its app credentials (see ENVIRONMENT_VARIABLES.md). WhatsApp is manual-share only — never automated.</p>
+          <label>Published activity
+            <select id="socialActivity"></select>
+          </label>
+          <label>Channel
+            <select id="socialChannel"><option value="facebook">Facebook Page</option><option value="instagram">Instagram (Business/Creator)</option><option value="x">X (Twitter)</option></select>
+          </label>
+          <label>Post text<textarea id="socialText" rows="3"></textarea></label>
+          <button type="button" id="socialQueueBtn" class="btn btn-primary">Queue for publishing</button>
+          <p class="muted small" id="socialNote"></p>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="atab" id="atab-reports">
+        <h1 class="page-title">Monthly work report</h1>
+        <div class="card">
+          <label style="max-width:240px">Month<input id="reportMonth" type="month" /></label>
+          <div class="btn-row">
+            <button type="button" id="buildReportBtn" class="btn btn-primary">Build report</button>
+            <button type="button" id="downloadReportBtn" class="btn btn-gold" disabled>⬇ Download &amp; Open PDF</button>
+          </div>
+          <div id="reportOut"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="atab" id="atab-settings">
+        <h1 class="page-title">Website settings</h1>
+        <div class="card form-card">
+          <label>Representative name<input id="setRepName" /></label>
+          <div class="grid2">
+            <label>Designation<input id="setDesignation" /></label>
+            <label>Constituency<input id="setConstituency" /></label>
+          </div>
+          <div class="grid2">
+            <label>Office phone<input id="setPhone" /></label>
+            <label>WhatsApp number (country code, digits)<input id="setWhatsapp" /></label>
+          </div>
+          <label>Email<input id="setEmail" /></label>
+          <label>Office address<input id="setAddress" /></label>
+          <label>Office hours<input id="setHours" /></label>
+          <label>Welcome message (English)<textarea id="setWelcomeEn" rows="2"></textarea></label>
+          <label>Welcome message (Telugu)<textarea id="setWelcomeTe" rows="2"></textarea></label>
+          <label>Intro video URL (optional, YouTube embed)<input id="setVideo" placeholder="https://www.youtube.com/embed/…" /></label>
+          <div class="divider"></div>
+          <h4 style="margin:0 0 8px">Social links (blank = hidden)</h4>
+          <div class="grid2">
+            <label>Facebook<input id="setFb" /></label>
+            <label>Instagram<input id="setIg" /></label>
+            <label>X (Twitter)<input id="setX" /></label>
+            <label>YouTube<input id="setYt" /></label>
+          </div>
+          <button type="button" id="saveSettingsBtn" class="btn btn-primary full">Save settings</button>
+          <p class="form-error" id="settingsError"></p>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section class="atab" id="atab-users">
+        <div class="section-head"><h1 class="page-title" style="margin:0">Users &amp; roles</h1>
+          <button type="button" id="newUserBtn" class="btn btn-primary">＋ Add user</button></div>
+        <p class="muted">Roles: Super Admin · Approver · Office Manager · Content Editor · Grievance Officer · Analyst. Only Super Admin can create users.</p>
+        <div id="usersAdmin"></div>
+      </section>
+
+      <!-- AUDIT -->
+      <section class="atab" id="atab-audit">
+        <h1 class="page-title">Audit log</h1>
+        <div id="auditAdmin"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Admin quick nav">
+  <button type="button" class="nav-btn active" data-atab="dashboard"><span>📊</span><label>Home</label></button>
+  <button type="button" class="nav-btn" data-atab="activities"><span>📸</span><label>Posts</label></button>
+  <button type="button" class="nav-btn" data-atab="grievances"><span>✉️</span><label>Grievances</label></button>
+  <button type="button" class="nav-btn" data-atab="reviews"><span>⭐</span><label>Reviews</label></button>
+  <button type="button" class="nav-btn" data-atab="settings"><span>⚙️</span><label>Settings</label></button>
+</nav>
+
+<div id="topBanner" class="top-banner" hidden><span id="topBannerText"></span></div>
+
+<!-- MODAL -->
+<div id="modalOverlay" class="modal-overlay" hidden>
+  <div class="modal-card tilt" data-tilt-max="2">
+    <div class="modal-head"><h2 id="modalTitle">—</h2><button type="button" id="modalClose" class="icon-btn dark" aria-label="Close">✕</button></div>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script src="js/lib/jspdf.umd.min.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

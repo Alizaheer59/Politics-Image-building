@@ -1,0 +1,13 @@
+{
+  "name": "politician-digital-presence-platform",
+  "version": "1.0.0",
+  "description": "Politician Digital Presence & Citizen Engagement Platform — bilingual (English/Telugu) public website + role-based office dashboard: activities with approvals, manifesto tracker, grievance ticketing, moderated reviews, AI citizen assistant (approved knowledge only), QR links, social publishing queue.",
+  "author": "Munwar Ali Zaheer",
+  "license": "MIT",
+  "private": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-store.js"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Your Work. Visible. Accountable.",
+  "short_name": "MLA Office",
+  "description": "Daily activities, manifesto progress, grievance tracking and citizen reviews — English and Telugu.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf3",
+  "theme_color": "#16294d",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Your Work. Visible. Accountable. — Representative Office</title>
+<meta name="description" content="Daily activities, manifesto progress, citizen grievances with ticket tracking, reviews and an AI citizen assistant — in English and Telugu." />
+<meta name="theme-color" content="#16294d" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316294d'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'%3EY%3C/text%3E%3C/svg%3E" />
+</head>
+<body data-lang="en">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#/home">
+      <span class="brand-mark">Y</span>
+      <span><b id="brandName">Your Representative</b><small id="brandConstituency">Constituency, Andhra Pradesh</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+      <button type="button" class="nav-link" data-nav="activities" data-i18n="nav_activities">Activities</button>
+      <button type="button" class="nav-link" data-nav="manifesto" data-i18n="nav_manifesto">Manifesto</button>
+      <button type="button" class="nav-link" data-nav="grievance" data-i18n="nav_grievance">Grievances</button>
+      <button type="button" class="nav-link" data-nav="reviews" data-i18n="nav_reviews">Reviews</button>
+      <button type="button" class="nav-link" data-nav="events" data-i18n="nav_events">Events</button>
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="langToggle" class="lang-btn" aria-label="Switch language">EN | తెలుగు</button>
+      <a class="btn btn-ghost small" href="admin.html">Office login</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="kicker" data-i18n="hero_kicker">Public representative • Constituency office</span>
+        <h1 data-i18n="hero_title">Your work. Visible. Accountable.</h1>
+        <p id="heroWelcome">Follow daily activities, manifesto progress and public services here, in English and Telugu.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-nav="grievance" data-i18n="cta_raise">Raise a grievance</button>
+          <button type="button" class="btn btn-teal" data-nav="activities" data-i18n="cta_activities">See daily activities</button>
+          <a id="heroCallBtn" class="btn btn-gold" href="tel:+919876543210">📞 <span data-i18n="call_office">Call office</span></a>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div class="hero-card tilt" data-tilt-max="3">
+        <div class="hero-photo" id="heroPhoto">👤</div>
+        <h2 id="heroName">Your Representative</h2>
+        <p class="muted" id="heroDesignation">Member of Legislative Assembly</p>
+        <p class="muted" id="heroConstituency">Constituency, Andhra Pradesh</p>
+        <div class="social-row" id="socialRow"></div>
+      </div>
+    </div>
+
+    <div class="flow-strip" aria-label="How it works">
+      <div><b>1</b><span data-i18n="flow_post">Post</span><small data-i18n="flow_post_s">Office uploads work</small></div>
+      <div><b>2</b><span data-i18n="flow_approve">Approve</span><small data-i18n="flow_approve_s">Authorised check</small></div>
+      <div><b>3</b><span data-i18n="flow_publish">Publish</span><small data-i18n="flow_publish_s">Website + social</small></div>
+      <div><b>4</b><span data-i18n="flow_respond">Respond</span><small data-i18n="flow_respond_s">Citizens raise issues</small></div>
+      <div><b>5</b><span data-i18n="flow_report">Report</span><small data-i18n="flow_report_s">Dashboard acts</small></div>
+    </div>
+
+    <div class="section-head">
+      <h2 data-i18n="latest_activities">Latest activities</h2>
+      <button type="button" class="btn btn-ghost small" data-nav="activities" data-i18n="view_all">View all →</button>
+    </div>
+    <div id="homeActivities" class="card-grid"></div>
+
+    <div class="section-head">
+      <h2 data-i18n="manifesto_progress">Manifesto progress</h2>
+      <button type="button" class="btn btn-ghost small" data-nav="manifesto" data-i18n="view_all">View all →</button>
+    </div>
+    <div id="homeManifesto" class="card-grid"></div>
+
+    <div class="cta-band">
+      <div>
+        <h2 data-i18n="cta_band_title">Facing a problem in your area?</h2>
+        <p data-i18n="cta_band_text">Submit it here and get a ticket number instantly. Track it any time — no login needed.</p>
+      </div>
+      <div class="cta-band-actions">
+        <button type="button" class="btn btn-primary" data-nav="grievance" data-i18n="cta_raise">Raise a grievance</button>
+        <button type="button" class="btn btn-ghost" data-nav="track" data-i18n="nav_track">Track ticket</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 data-i18n="upcoming_events">Upcoming events</h2>
+    </div>
+    <div id="homeEvents" class="card-grid"></div>
+  </section>
+
+  <!-- ============ ACTIVITIES ============ -->
+  <section class="view" id="view-activities">
+    <h1 class="page-title" data-i18n="nav_activities">Activities</h1>
+    <p class="muted" data-i18n="activities_sub">Daily work published after approval — meetings, inspections, camps and community initiatives.</p>
+    <div class="toolbar">
+      <input id="activitySearch" type="search" placeholder="Search activities…" />
+      <select id="activityCategory"><option value="">All categories</option></select>
+    </div>
+    <div id="activitiesGrid" class="card-grid"></div>
+  </section>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section class="view" id="view-manifesto">
+    <h1 class="page-title" data-i18n="nav_manifesto">Manifesto tracker</h1>
+    <p class="muted" data-i18n="manifesto_sub">Every commitment with honest status and progress. Completion is claimed only with evidence.</p>
+    <div class="toolbar">
+      <select id="manifestoStatusFilter">
+        <option value="">All statuses</option><option>Planned</option><option>In Progress</option><option>Completed</option><option>Delayed</option>
+      </select>
+    </div>
+    <div id="manifestoGrid" class="card-grid"></div>
+    <div class="banner-box">
+      <h3>🖼 <span data-i18n="before_after">Before &amp; after gallery</span></h3>
+      <p class="muted" data-i18n="before_after_text">Completed works appear here with before/after photos once the office uploads evidence photos to a promise. (Add photos in Admin → Manifesto evidence.)</p>
+      <div id="beforeAfterGrid" class="card-grid small-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ GRIEVANCE ============ -->
+  <section class="view" id="view-grievance">
+    <h1 class="page-title" data-i18n="nav_grievance">Grievances</h1>
+    <div class="seg-row" role="tablist">
+      <button type="button" class="seg-btn active" id="segRaise" data-i18n="tab_raise">Raise a grievance</button>
+      <button type="button" class="seg-btn" id="segTrack" data-i18n="tab_track">Track ticket</button>
+    </div>
+
+    <div id="panelRaise" class="card form-card">
+      <form id="grievanceForm" novalidate>
+        <label><span data-i18n="f_name">Full name *</span><input id="gName" required /></label>
+        <div class="grid2">
+          <label><span data-i18n="f_mobile">Mobile number *</span><input id="gPhone" type="tel" inputmode="numeric" placeholder="10-digit mobile" required /></label>
+          <label><span data-i18n="f_ward">Village / Ward *</span><input id="gWard" placeholder="e.g. Ward 2, Rampur" required /></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i18n="f_category">Issue category</span>
+            <select id="gCategory">
+              <option>Roads</option><option>Water</option><option>Drainage</option><option>Street Lights</option>
+              <option>Sanitation</option><option>Health</option><option>Education</option><option>Electricity</option><option>Other</option>
+            </select>
+          </label>
+          <label><span data-i18n="f_priority">Priority (office use)</span>
+            <select id="gPriority"><option>Normal</option><option>High</option></select>
+          </label>
+        </div>
+        <label><span data-i18n="f_description">Describe the problem *</span><textarea id="gDescription" rows="4" placeholder="What is the problem, where exactly, since when?" required></textarea></label>
+        <div class="grid2">
+          <label><span data-i18n="f_photo">Photo (optional)</span><input id="gPhoto" type="file" accept="image/*" /></label>
+          <label><span data-i18n="f_location">Location note (optional)</span><input id="gLocation" placeholder="Landmark / street" /></label>
+        </div>
+        <label class="checkline"><input id="gConsent" type="checkbox" required /> <span data-i18n="f_consent">I agree to the office contacting me on this number about my grievance. My details are never shown publicly.</span></label>
+        <p class="form-error" id="grievanceError"></p>
+        <button type="submit" class="btn btn-primary full" data-i18n="submit_grievance">Submit grievance</button>
+        <p class="muted small" data-i18n="grievance_privacy">Privacy: your mobile number and description are visible only to authorised office staff. Public tracking shows only ticket, category, ward and status.</p>
+      </form>
+      <div id="grievanceDone" class="success-box" hidden></div>
+    </div>
+
+    <div id="panelTrack" class="card form-card" hidden>
+      <label><span data-i18n="ticket_number">Ticket number</span><input id="trackTicket" placeholder="e.g. GR-1024" /></label>
+      <button type="button" id="trackBtn" class="btn btn-primary full" data-i18n="track_status">Track status</button>
+      <div id="trackResult"></div>
+      <p class="muted small" data-i18n="track_note">Only the ticket status is shown — your personal details stay private.</p>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="grievances_by_area">Grievances by area (public summary)</h3>
+      <div id="wardStats"></div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="view" id="view-reviews">
+    <h1 class="page-title" data-i18n="nav_reviews">Public reviews</h1>
+    <p class="muted" data-i18n="reviews_sub">Genuine feedback from citizens, shown after moderation. No fake reviews — ever.</p>
+    <div class="card" id="reviewsSummary"></div>
+    <div id="reviewsGrid" class="card-grid"></div>
+    <div class="card form-card">
+      <h3 data-i18n="write_review">Write your review</h3>
+      <form id="reviewForm" novalidate>
+        <label><span data-i18n="your_rating">Your rating *</span>
+          <div class="star-row" id="starRow" role="radiogroup" aria-label="Star rating"></div>
+        </label>
+        <label><span data-i18n="f_name">Full name</span><input id="rName" placeholder="Your name (shown with review)" /></label>
+        <label><span data-i18n="f_ward">Village / Ward</span><input id="rWard" placeholder="e.g. Ward 2" /></label>
+        <label><span data-i18n="your_feedback">Your feedback *</span><textarea id="rText" rows="3" placeholder="What was good, what can improve?" required></textarea></label>
+        <p class="form-error" id="reviewError"></p>
+        <button type="submit" class="btn btn-primary full" data-i18n="submit_review">Submit review</button>
+      </form>
+      <div id="reviewDone" class="success-box" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ EVENTS ============ -->
+  <section class="view" id="view-events">
+    <h1 class="page-title" data-i18n="nav_events">Events &amp; visits</h1>
+    <p class="muted" data-i18n="events_sub">Upcoming public meetings, camps and visits.</p>
+    <div id="eventsGrid" class="card-grid"></div>
+    <div class="card form-card">
+      <h3 data-i18n="volunteer_title">Volunteer registration</h3>
+      <p class="muted" data-i18n="volunteer_text">Interested in helping during events and drives? Register your interest — the office will contact you with your consent.</p>
+      <form id="volunteerForm" novalidate>
+        <div class="grid2">
+          <label><span data-i18n="f_name">Full name *</span><input id="vName" required /></label>
+          <label><span data-i18n="f_mobile">Mobile number *</span><input id="vPhone" type="tel" inputmode="numeric" required /></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i18n="f_ward">Village / Ward</span><input id="vArea" /></label>
+          <label><span data-i18n="volunteer_interest">Area of interest</span><input id="vInterest" placeholder="Events, grievance help, social media…" /></label>
+        </div>
+        <label class="checkline"><input id="vConsent" type="checkbox" required /> <span data-i18n="f_consent_short">I agree to be contacted about volunteer work.</span></label>
+        <p class="form-error" id="volunteerError"></p>
+        <button type="submit" class="btn btn-gold full" data-i18n="register_volunteer">Register as volunteer</button>
+      </form>
+      <div id="volunteerDone" class="success-box" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ TRACK shortcut view alias -->
+  <section class="view" id="view-track">
+    <h1 class="page-title" data-i18n="tab_track">Track ticket</h1>
+    <div class="card form-card">
+      <label><span data-i18n="ticket_number">Ticket number</span><input id="trackTicket2" placeholder="e.g. GR-1024" /></label>
+      <button type="button" id="trackBtn2" class="btn btn-primary full" data-i18n="track_status">Track status</button>
+      <div id="trackResult2"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <b id="footerName">Your Representative</b>
+      <p class="muted" id="footerConstituency">Constituency, Andhra Pradesh</p>
+      <div class="social-row" id="footerSocial"></div>
+    </div>
+    <div>
+      <h4 data-i18n="contact_office">Office contact</h4>
+      <p id="footerAddress">Constituency Office, Main Road, Andhra Pradesh</p>
+      <p><span data-i18n="phone_label">Phone</span>: <a id="footerPhone" href="tel:+919876543210">+91 98765 43210</a></p>
+      <p><span data-i18n="hours_label">Office hours</span>: <span id="footerHours">Mon–Sat, 10:00 AM – 5:00 PM</span></p>
+    </div>
+    <div>
+      <h4 data-i18n="quick_links">Quick links</h4>
+      <button type="button" class="footer-link" data-nav="grievance" data-i18n="cta_raise">Raise a grievance</button>
+      <button type="button" class="footer-link" data-nav="track" data-i18n="nav_track">Track ticket</button>
+      <button type="button" class="footer-link" data-nav="manifesto" data-i18n="nav_manifesto">Manifesto</button>
+      <a class="footer-link" href="admin.html">Office dashboard →</a>
+    </div>
+  </div>
+  <p class="footer-note" data-i18n="footer_note">Your work. Visible. Accountable. Citizen details submitted here are used only to respond to your grievance and are never displayed publicly.</p>
+</footer>
+
+<!-- QR card (grievance form link) -->
+<div id="qrModal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h2 data-i18n="qr_title">Scan to raise a grievance</h2><button type="button" class="icon-btn dark" id="qrClose" aria-label="Close">✕</button></div>
+    <div class="payqr-center"><img id="grievanceQrImg" class="payqr-img" alt="QR code to open the grievance form" /></div>
+    <p class="muted" style="text-align:center" data-i18n="qr_text">Print this at events/offices. Scanning opens the grievance form directly.</p>
+    <button type="button" id="qrDownloadBtn" class="btn btn-primary full">⬇ Download QR image</button>
+  </div>
+</div>
+
+<!-- Assistant -->
+<button type="button" id="assistantFab" class="assistant-fab" aria-label="Open citizen assistant">💬</button>
+<div id="assistantPanel" class="assistant-panel" hidden>
+  <div class="assistant-head">
+    <b data-i18n="assistant_title">Citizen Assistant</b>
+    <span class="muted small" data-i18n="assistant_sub">Approved answers only</span>
+    <button type="button" id="assistantClose" class="icon-btn dark" aria-label="Close assistant">✕</button>
+  </div>
+  <div id="assistantMessages" class="assistant-messages"></div>
+  <div id="assistantSuggestions" class="chip-row"></div>
+  <div class="assistant-actions">
+    <a id="assistantCall" class="btn btn-gold small" href="tel:+919876543210">📞 Call</a>
+    <a id="assistantWa" class="btn btn-teal small" href="https://wa.me/919876543210" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <button type="button" id="assistantGrievance" class="btn btn-primary small" data-i18n="cta_raise">Raise a grievance</button>
+  </div>
+  <form id="assistantForm" class="assistant-form">
+    <input id="assistantInput" placeholder="Ask about activities, grievances, manifesto…" autocomplete="off" />
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</div>
+
+<nav class="bottom-nav" aria-label="Main">
+  <button type="button" class="nav-btn active" data-nav="home"><span>🏠</span><label data-i18n="nav_home">Home</label></button>
+  <button type="button" class="nav-btn" data-nav="activities"><span>📸</span><label data-i18n="nav_activities">Activities</label></button>
+  <button type="button" class="nav-btn" data-nav="manifesto"><span>📋</span><label data-i18n="nav_manifesto">Manifesto</label></button>
+  <button type="button" class="nav-btn" data-nav="grievance"><span>✉️</span><label data-i18n="nav_grievance">Grievance</label></button>
+  <button type="button" class="nav-btn" data-nav="reviews"><span>⭐</span><label data-i18n="nav_reviews">Reviews</label></button>
+  <button type="button" class="nav-btn" id="qrNavBtn"><span>🔳</span><label data-i18n="nav_qr">QR</label></button>
+</nav>
+
+<script src="js/lib/qrcode.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
