@@ -361,7 +361,7 @@ async function handleApi(req, res, pathname) {
   return sendJson(res, 404, { error: "API route not found." });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = new URL(req.url, "http://localhost");
   const pathname = url.pathname;
   if (pathname.startsWith("/api/")) {
@@ -387,8 +387,14 @@ const server = http.createServer(async (req, res) => {
     "X-Frame-Options": "SAMEORIGIN",
   });
   fs.createReadStream(filePath).pipe(res);
-});
+}
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Politician Platform -> http://localhost:${PORT}  (admin: /admin.html)`);
-});
+/* Vercel serverless adapter (also used for local `node server.js`). */
+module.exports = handleRequest;
+
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Politician Platform -> http://localhost:${PORT}  (admin: /admin.html)`);
+  });
+}
