@@ -6,6 +6,8 @@ const SHELL = [
   "./admin.html",
   "./css/style.css",
   "./css/admin.css",
+  "./lib/store.js",
+  "./js/demo-api.js",
   "./js/app.js",
   "./js/admin.js",
   "./js/lib/jspdf.umd.min.js",

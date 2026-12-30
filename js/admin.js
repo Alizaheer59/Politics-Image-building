@@ -30,6 +30,7 @@ function showBanner(msg) {
   bannerTimer = setTimeout(() => { b.classList.remove("show"); setTimeout(() => { b.hidden = true; }, 380); }, 2600);
 }
 async function api(path, opts) {
+  if (window.PoliticianDemoApi) return window.PoliticianDemoApi.fetch(path, opts || {});
   const res = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...(opts || {}) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Request failed.");

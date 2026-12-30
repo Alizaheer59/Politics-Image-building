@@ -102,6 +102,7 @@ function statusTag(status) {
   return s;
 }
 async function api(path, opts) {
+  if (window.PoliticianDemoApi) return window.PoliticianDemoApi.fetch(path, opts || {});
   const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...(opts || {}) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Request failed. Please try again.");
