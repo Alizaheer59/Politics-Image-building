@@ -145,6 +145,40 @@
       <section class="atab" id="atab-social">
         <h1 class="page-title">Social publishing</h1>
         <div class="card">
+          <h3>📣 How to connect social media (manual steps — do these once)</h3>
+          <p class="muted"><b>Phase 1 truth:</b> this static demo cannot post automatically yet — the <i>Queue</i> button only saves the post inside this browser for presentation. Real auto-posting needs the office’s own developer-app keys (Phase 2 backend). Until then, use the <b>manual share</b> method in Step D below — it takes 1 minute per post.</p>
+          <h4 style="margin:16px 0 6px">A) Facebook Page (official, free)</h4>
+          <ol style="line-height:1.7;margin:0;padding-left:20px">
+            <li>Open <b>developers.facebook.com</b> → <b>My Apps → Create App</b> → type <i>Business</i> → name it e.g. “MLA Office Portal”.</li>
+            <li>In the app dashboard add products: <b>Facebook Login</b> and <b>Graph API Explorer</b> (or “Marketing API”).</li>
+            <li>Tools → <b>Graph API Explorer</b>: select <i>your</i> Facebook Page app → Generate <b>Page Access Token</b> with permissions <b>pages_show_list, pages_read_engagement, pages_manage_posts</b>.</li>
+            <li>Copy the <b>Page ID</b> (About the Page / page settings) and the token. Keep them secret.</li>
+            <li>Give both to your developer (Phase 2): they are stored <b>server-side only</b> as <b>META_ACCESS_TOKEN</b> + <b>META_PAGE_ID</b> (see docs/ENVIRONMENT_VARIABLES.md). Never paste tokens into this static site.</li>
+          </ol>
+          <h4 style="margin:16px 0 6px">B) Instagram (official, free)</h4>
+          <ol style="line-height:1.7;margin:0;padding-left:20px">
+            <li>Convert the Instagram account to <b>Professional → Business or Creator</b> (Settings → Account type).</li>
+            <li>Link it to the Facebook Page in <b>Meta Business Suite → Settings → Instagram accounts</b>.</li>
+            <li>Use the <b>same Meta app + Page token</b> from Step A and ensure the Instagram account is connected to that Page. Posting uses the Instagram Content Publishing API (media must be publicly reachable URLs).</li>
+          </ol>
+          <h4 style="margin:16px 0 6px">C) X (Twitter) — paid API tiers</h4>
+          <ol style="line-height:1.7;margin:0;padding-left:20px">
+            <li>Open <b>developer.x.com</b> → Developer Portal → create a Project + App.</li>
+            <li>Buy/choose an access tier (X charging can apply), then copy <b>API Key, API Secret, Access Token, Access Secret</b> (User context, write permission).</li>
+            <li>Give them to your developer as server env vars: <b>X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET</b>.</li>
+          </ol>
+          <h4 style="margin:16px 0 6px">D) WhatsApp — manual share only (by design)</h4>
+          <ol style="line-height:1.7;margin:0;padding-left:20px">
+            <li>After publishing an activity, open your WhatsApp and forward the post text/photo manually to Status/groups/contacts you choose.</li>
+            <li>Never use bulk/unofficial automation — account bans and policy violations follow. The portal only provides <b>tap-to-chat (wa.me)</b> links.</li>
+          </ol>
+          <h4 style="margin:16px 0 6px">E) Daily use in this Phase 1 demo</h4>
+          <ol style="line-height:1.7;margin:0;padding-left:20px">
+            <li>Activities → create → Submit → (Approver) Approve → Publish on the website.</li>
+            <li>Come here, pick that published activity, copy the text, and post it yourself on Facebook/Instagram/X/WhatsApp.</li>
+            <li>Use <i>Queue for publishing</i> below only to save a presentation draft in this browser.</li>
+          </ol>
+          <div class="divider"></div>
           <h3>Queue a post (official channels)</h3>
           <p class="muted">Facebook Page, Instagram Business/Creator and X post through official APIs once the office connects its app credentials (see ENVIRONMENT_VARIABLES.md). WhatsApp is manual-share only — never automated.</p>
           <label>Published activity
