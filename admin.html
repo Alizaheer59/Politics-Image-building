@@ -179,17 +179,46 @@
             <li>Use <i>Queue for publishing</i> below only to save a presentation draft in this browser.</li>
           </ol>
           <div class="divider"></div>
-          <h3>Queue a post (official channels)</h3>
-          <p class="muted">Facebook Page, Instagram Business/Creator and X post through official APIs once the office connects its app credentials (see ENVIRONMENT_VARIABLES.md). WhatsApp is manual-share only — never automated.</p>
+          <h3>🔌 Connect Postiz (upload &amp; post to many channels)</h3>
+          <p class="muted">Postiz (postiz.com) is the scheduling engine. <b>Phase 1 demo:</b> paste your Postiz API key below — it is saved <b>only in this browser</b> and used to load your real channels + post/schedule. <b>Production:</b> keep the key server-side (`POSTIZ_API_KEY` env var, see docs/POSTIZ.md) and this page will use it automatically with no key typed here.</p>
+          <div class="grid2">
+            <label>Postiz API URL<input id="postizBase" value="https://api.postiz.com" /></label>
+            <label>Postiz API key (this browser only)<input id="postizKey" type="password" autocomplete="off" placeholder="Paste from Postiz → Settings → Reveal" /></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="postizSaveBtn" class="btn btn-ghost">Save key in this browser</button>
+            <button type="button" id="postizLoadBtn" class="btn btn-teal">↻ Load my channels</button>
+            <a class="btn btn-ghost" href="https://postiz.com" target="_blank" rel="noopener">Open Postiz ↗</a>
+          </div>
+          <p class="muted small" id="postizStatus">Not connected yet.</p>
+          <div id="postizChannels" class="chip-row" style="padding:0"></div>
+          <div class="divider"></div>
+          <h3>Post / schedule to a channel</h3>
           <label>Published activity
             <select id="socialActivity"></select>
           </label>
-          <label>Channel
-            <select id="socialChannel"><option value="facebook">Facebook Page</option><option value="instagram">Instagram (Business/Creator)</option><option value="x">X (Twitter)</option></select>
+          <label>Channel (from Postiz)
+            <select id="socialChannel"><option value="">Load channels first…</option></select>
           </label>
-          <label>Post text<textarea id="socialText" rows="3"></textarea></label>
-          <button type="button" id="socialQueueBtn" class="btn btn-primary">Queue for publishing</button>
+          <label>Post text<textarea id="socialText" rows="4" placeholder="Write the post…"></textarea></label>
+          <label>Schedule date &amp; time (only for “Schedule”)<input id="socialDate" type="datetime-local" /></label>
+          <div class="btn-row">
+            <button type="button" id="socialNowBtn" class="btn btn-primary">🚀 Post now</button>
+            <button type="button" id="socialScheduleBtn" class="btn btn-gold">🗓 Schedule</button>
+            <button type="button" id="socialDraftBtn" class="btn btn-ghost">📝 Save as draft</button>
+          </div>
           <p class="muted small" id="socialNote"></p>
+          <div class="divider"></div>
+          <h4 style="margin:0 0 8px">Connect a new channel in Postiz (official OAuth)</h4>
+          <div class="btn-row" id="postizConnectRow">
+            <button type="button" class="btn btn-ghost small" data-connect="facebook">Connect Facebook</button>
+            <button type="button" class="btn btn-ghost small" data-connect="instagram">Connect Instagram</button>
+            <button type="button" class="btn btn-ghost small" data-connect="x">Connect X</button>
+            <button type="button" class="btn btn-ghost small" data-connect="youtube">Connect YouTube</button>
+            <button type="button" class="btn btn-ghost small" data-connect="linkedin">Connect LinkedIn</button>
+            <button type="button" class="btn btn-ghost small" data-connect="telegram">Connect Telegram</button>
+          </div>
+          <p class="muted small">WhatsApp stays manual-share only (no auto-posting to Status/groups).</p>
         </div>
       </section>
 

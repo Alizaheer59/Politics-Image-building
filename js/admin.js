@@ -719,17 +719,84 @@ async function loadSocialOptions() {
     if (!published.length) selNode.appendChild(new Option("No published activities yet", ""));
   } catch (e) {}
 }
-async function queueSocial() {
-  const note = $("socialNote");
+function postizSaved() {
+  try { return JSON.parse(localStorage.getItem("pp.postiz") || "{}"); } catch (e) { return {}; }
+}
+function postizStatusEl() { return $("postizStatus"); }
+async function refreshPostizStatus() {
+  const elx = postizStatusEl();
+  if (!elx) return;
   try {
-    const out = await api("/api/admin/social/publish", {
-      method: "POST",
-      body: JSON.stringify({ activityId: $("socialActivity").value, channel: $("socialChannel").value, text: $("socialText").value }),
-    });
-    note.textContent = out.note || "Queued ✓";
-    showBanner("Queued for publishing ✓");
+    const st = await api("/api/admin/postiz/status");
+    if (st.mode === "browser-demo") {
+      const saved = postizSaved();
+      elx.textContent = saved.apiKey ? `Browser demo: key saved in this browser · ${saved.base || "https://api.postiz.com"}` : "Browser demo: no Postiz key saved yet — paste one above (or use the server build with POSTIZ_API_KEY).";
+    } else {
+      elx.textContent = st.configured ? `Connected via server key · ${st.base}` : "Server has no POSTIZ_API_KEY yet — set it in host env vars, or paste a key above for this browser demo.";
+    }
+    const baseI = $("postizBase"), keyI = $("postizKey");
+    const saved = postizSaved();
+    if (baseI && saved.base) baseI.value = saved.base;
+    if (keyI && saved.apiKey) keyI.value = saved.apiKey;
+  } catch (e) {
+    if (elx) elx.textContent = e.message;
+  }
+}
+async function loadPostizChannels() {
+  const statusEl = postizStatusEl();
+  const selNode = $("socialChannel"), chips = $("postizChannels");
+  try {
+    if (statusEl) statusEl.textContent = "Loading channels from Postiz…";
+    const list = await api("/api/admin/postiz/integrations");
+    selNode.innerHTML = "";
+    chips.innerHTML = "";
+    if (!list.length) {
+      selNode.appendChild(new Option("No channels connected in Postiz yet — connect one below", ""));
+      if (statusEl) statusEl.textContent = "Connected to Postiz, but no channels yet. Use “Connect …” buttons below, finish approval there, then reload channels.";
+      return;
+    }
+    for (const c of list) {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = `${c.name || c.identifier}${c.profile ? " (@" + c.profile + ")" : ""} · ${c.identifier}${c.refreshNeeded ? " · reconnect needed" : ""}${c.disabled ? " · disabled" : ""}`;
+      o.dataset.identifier = c.identifier || "";
+      selNode.appendChild(o);
+      const chip = el("span", "mini-chip", `${c.name || c.identifier} · ${c.identifier}`);
+      chips.appendChild(chip);
+    }
+    if (statusEl) statusEl.textContent = `✓ ${list.length} channel(s) loaded from Postiz. Pick one below and post.`;
+    showBanner(`${list.length} Postiz channel(s) loaded ✓`);
+  } catch (e) {
+    if (statusEl) statusEl.textContent = e.message;
+    showBanner(e.message);
+  }
+}
+async function postizConnect(identifier) {
+  try {
+    const out = await api("/api/admin/postiz/connect-url?integration=" + encodeURIComponent(identifier));
+    if (out.url) window.open(out.url, "_blank", "noopener");
+    else showBanner("Postiz did not return a connect link. Open postiz.com and connect the channel there.");
+  } catch (e) { showBanner(e.message); }
+}
+async function publishSocial(mode) {
+  const note = $("socialNote");
+  const selNode = $("socialChannel");
+  const chosen = selNode && selNode.options[selNode.selectedIndex];
+  const payload = {
+    activityId: $("socialActivity").value,
+    integrationId: selNode.value || "",
+    identifier: chosen ? (chosen.dataset.identifier || "") : "",
+    text: $("socialText").value,
+    mode,
+    date: $("socialDate").value || "",
+  };
+  try {
+    const out = await api("/api/admin/social/publish", { method: "POST", body: JSON.stringify(payload) });
+    note.textContent = out.note || "Done ✓";
+    showBanner(out.note || "Done ✓");
   } catch (e) { note.textContent = e.message; }
 }
+function queueSocial() { return publishSocial("draft"); }
 async function buildReport() {
   const month = $("reportMonth").value || new Date().toISOString().slice(0, 7);
   try {
@@ -817,7 +884,7 @@ function switchAdminTab(name) {
   if (name === "events") loadEventsAdmin();
   if (name === "volunteers") loadVolunteersAdmin();
   if (name === "kb") loadKbAdmin();
-  if (name === "social") loadSocialOptions();
+  if (name === "social") { loadSocialOptions(); refreshPostizStatus(); }
   if (name === "settings") loadSettingsAdmin();
   if (name === "users") loadUsersAdmin();
   if (name === "audit") loadAuditAdmin();
@@ -864,7 +931,25 @@ function init() {
   $("newUserBtn").addEventListener("click", userForm);
   $("grievanceStatusFilter").addEventListener("change", loadGrievancesAdmin);
   $("saveSettingsBtn").addEventListener("click", saveSettingsAdmin);
-  $("socialQueueBtn").addEventListener("click", queueSocial);
+  const savePostizBtn = $("postizSaveBtn");
+  if (savePostizBtn) savePostizBtn.addEventListener("click", () => {
+    const base = ($("postizBase").value || "https://api.postiz.com").trim().replace(/\/$/, "");
+    const apiKey = $("postizKey").value.trim();
+    localStorage.setItem("pp.postiz", JSON.stringify({ base, apiKey }));
+    refreshPostizStatus();
+    showBanner(apiKey ? "Postiz key saved in this browser ✓ Now tap “Load my channels”" : "Cleared browser Postiz key");
+  });
+  const loadPostizBtn = $("postizLoadBtn");
+  if (loadPostizBtn) loadPostizBtn.addEventListener("click", loadPostizChannels);
+  const nowBtn = $("socialNowBtn");
+  if (nowBtn) nowBtn.addEventListener("click", () => publishSocial("now"));
+  const schedBtn = $("socialScheduleBtn");
+  if (schedBtn) schedBtn.addEventListener("click", () => publishSocial("schedule"));
+  const draftBtn = $("socialDraftBtn");
+  if (draftBtn) draftBtn.addEventListener("click", () => publishSocial("draft"));
+  document.querySelectorAll("[data-connect]").forEach((b) => {
+    b.addEventListener("click", () => postizConnect(b.dataset.connect));
+  });
   $("buildReportBtn").addEventListener("click", buildReport);
   $("downloadReportBtn").addEventListener("click", downloadReportPdf);
   $("socialActivity").addEventListener("change", async () => {

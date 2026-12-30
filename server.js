@@ -341,21 +341,149 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 201, created);
     } catch (e) { return sendJson(res, 400, { error: e.message }); }
   }
+  /* ----- Postiz social engine (server-side key only; see POSTIZ.md) ----- */
+  function postizConfig() {
+    const base = String(process.env.POSTIZ_API_URL || "https://api.postiz.com").replace(/\/$/, "");
+    return { base, key: String(process.env.POSTIZ_API_KEY || "").trim() };
+  }
+  async function postizFetch(pathname, opts) {
+    const { base, key } = postizConfig();
+    if (!key) throw new Error("POSTIZ_API_KEY is not set on the server. Add it in your host's environment variables (Vercel → Settings → Environment Variables), then redeploy.");
+    const res = await fetch(base + pathname, {
+      ...(opts || {}),
+      headers: { Authorization: key, "Content-Type": "application/json", ...((opts && opts.headers) || {}) },
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text.slice(0, 300) }; }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.error)) || `Postiz HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+  function postizSettingsFor(identifier) {
+    const id = String(identifier || "").toLowerCase();
+    if (id === "x") return { __type: "x", who_can_reply_post: "everyone" };
+    if (id === "facebook") return { __type: "facebook" };
+    if (id === "instagram" || id === "instagram-standalone") return { __type: id === "instagram" ? "instagram" : "instagram-standalone", post_type: "post" };
+    if (id === "youtube") return { __type: "youtube", title: "Post", type: "short" };
+    return { __type: id || "facebook" };
+  }
+
+  if (pathname === "/api/admin/postiz/status" && method === "GET") {
+    const actor = requireAnyRole(req, res);
+    if (!actor) return;
+    const { base, key } = postizConfig();
+    return sendJson(res, 200, { configured: !!key, base, hasKey: !!key });
+  }
+  if (pathname === "/api/admin/postiz/integrations" && method === "GET") {
+    const actor = requireAnyRole(req, res);
+    if (!actor) return;
+    try {
+      const data = await postizFetch("/public/v1/integrations");
+      const list = Array.isArray(data) ? data : (data.integrations || data.data || []);
+      return sendJson(res, 200, list.map((i) => ({
+        id: i.id, name: i.name, identifier: i.identifier, profile: i.profile || "",
+        picture: i.picture || "", disabled: !!i.disabled, refreshNeeded: !!i.refreshNeeded,
+        customerId: i.customer && i.customer.id ? i.customer.id : "",
+      })));
+    } catch (e) { return sendJson(res, e.status && e.status >= 400 && e.status < 500 ? e.status : 502, { error: e.message }); }
+  }
+  if (pathname === "/api/admin/postiz/connect-url" && method === "GET") {
+    const actor = requirePerm(req, res, "social.publish");
+    if (!actor) return;
+    const integration = String(q.get("integration") || "facebook").trim().toLowerCase();
+    try {
+      const data = await postizFetch("/public/v1/social/" + encodeURIComponent(integration));
+      return sendJson(res, 200, { url: data.url || "" });
+    } catch (e) { return sendJson(res, e.status && e.status >= 400 && e.status < 500 ? e.status : 502, { error: e.message }); }
+  }
+  if (pathname === "/api/admin/postiz/posts" && method === "GET") {
+    const actor = requireAnyRole(req, res);
+    if (!actor) return;
+    try {
+      const now = new Date();
+      const start = q.get("startDate") || new Date(now.getTime() - 30 * 86400000).toISOString();
+      const end = q.get("endDate") || new Date(now.getTime() + 30 * 86400000).toISOString();
+      const data = await postizFetch(`/public/v1/posts?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`);
+      return sendJson(res, 200, data);
+    } catch (e) { return sendJson(res, e.status && e.status >= 400 && e.status < 500 ? e.status : 502, { error: e.message }); }
+  }
   if (pathname === "/api/admin/social/publish" && method === "POST") {
-    const actor = requirePerm(req, res, "content.approve");
+    const actor = requirePerm(req, res, "social.publish");
     if (!actor) return;
     const body = await readBody(req);
-    const job = DB.transact((s) => {
-      const j = {
-        id: DB.uid("soc"), activityId: String(body.activityId || ""), channel: String(body.channel || "facebook"),
-        text: String(body.text || "").trim(), status: "queued", createdBy: actor.name, createdAt: new Date().toISOString(),
+    const integrationId = String(body.integrationId || "").trim();
+    const text = String(body.text || "").trim();
+    const mode = ["now", "schedule", "draft"].includes(body.mode) ? body.mode : "draft";
+    let dateIso = "";
+    if (mode === "schedule") {
+      const raw = String(body.date || "").trim();
+      const d = raw ? new Date(raw) : null;
+      if (!d || Number.isNaN(d.getTime())) return sendJson(res, 400, { error: "Pick a valid schedule date & time." });
+      if (d.getTime() <= Date.now()) return sendJson(res, 400, { error: "Schedule time must be in the future. Use “Post now” to publish immediately." });
+      dateIso = d.toISOString();
+    } else {
+      dateIso = new Date().toISOString();
+    }
+    if (!integrationId) return sendJson(res, 400, { error: "Choose a connected channel first (load channels, then pick one)." });
+    if (!text) return sendJson(res, 400, { error: "Post text is empty." });
+    let identifier = String(body.identifier || "facebook").trim().toLowerCase();
+    try {
+      const ints = await postizFetch("/public/v1/integrations");
+      const list = Array.isArray(ints) ? ints : (ints.integrations || ints.data || []);
+      const found = list.find((i) => i.id === integrationId);
+      if (!found) return sendJson(res, 400, { error: "That channel is not connected in Postiz anymore. Refresh the channel list and try again." });
+      identifier = String(found.identifier || identifier).toLowerCase();
+      const settings = postizSettingsFor(identifier);
+      if (identifier === "youtube") settings.title = text.split("\n")[0].slice(0, 100) || "Andhra Opticals update";
+      const payload = {
+        type: mode,
+        date: dateIso,
+        shortLink: false,
+        tags: [],
+        posts: [{
+          integration: { id: integrationId },
+          value: [{ content: text, image: [] }],
+          settings,
+        }],
       };
-      s.socialJobs = s.socialJobs || [];
-      s.socialJobs.unshift(j);
-      DB.audit(s, actor, "social.queue", j.id, j.channel);
-      return j;
-    });
-    return sendJson(res, 201, { ok: true, job, note: "Queued. Official posting activates only after the office connects its Facebook Page / Instagram Business / X app credentials (see ENVIRONMENT_VARIABLES.md). WhatsApp stays manual-share by design." });
+      // Optional media already uploaded to Postiz (uploads.postiz.com URLs only).
+      if (Array.isArray(body.media) && body.media.length) {
+        payload.posts[0].value[0].image = body.media
+          .filter((m) => m && String(m.path || "").includes("uploads.postiz.com"))
+          .map((m) => ({ id: String(m.id || ""), path: String(m.path) }));
+      }
+      const result = await postizFetch("/public/v1/posts", { method: "POST", body: JSON.stringify(payload) });
+      const job = DB.transact((s) => {
+        const j = {
+          id: DB.uid("soc"), activityId: String(body.activityId || ""), channel: identifier, integrationId,
+          text, mode, date: dateIso, status: mode === "draft" ? "draft-in-postiz" : mode === "schedule" ? "scheduled" : "publishing",
+          postiz: Array.isArray(result) ? result : [result], createdBy: actor.name, createdAt: new Date().toISOString(),
+        };
+        s.socialJobs = s.socialJobs || [];
+        s.socialJobs.unshift(j);
+        DB.audit(s, actor, "social.publish", j.id, `${identifier} · ${mode}`);
+        return j;
+      });
+      return sendJson(res, 201, { ok: true, job, postiz: result, note: mode === "draft" ? "Saved as a Postiz draft. Open Postiz to review, then publish/schedule there." : mode === "schedule" ? "Scheduled in Postiz ✓" : "Publishing now via Postiz ✓" });
+    } catch (e) {
+      const job = DB.transact((s) => {
+        const j = {
+          id: DB.uid("soc"), activityId: String(body.activityId || ""), channel: identifier, integrationId,
+          text, mode, date: dateIso, status: "failed", error: e.message, createdBy: actor.name, createdAt: new Date().toISOString(),
+        };
+        s.socialJobs = s.socialJobs || [];
+        s.socialJobs.unshift(j);
+        DB.audit(s, actor, "social.publish.failed", j.id, e.message);
+        return j;
+      });
+      return sendJson(res, e.status && e.status >= 400 && e.status < 500 ? e.status : 502, { error: e.message, job });
+    }
   }
 
   return sendJson(res, 404, { error: "API route not found." });
